@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>덕트 동축 드론 블록 다이어그램</title>
+<meta name="claude:search" content="A block diagram of a small ducted coaxial drone: battery, power module, BEC, flight controller running ArduPilot, ESCs, two counter-rotating motors, four vane servos, optical flow sensor and RC link, with power and signal lines. Below it, a parts table with quantities and rough cost ranges. Also called a system diagram, wiring overview or bill of materials.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101418);--ink:light-dark(#101418,#e8ebef);--muted:light-dark(#4f5b67,#9aa6b2);--line:light-dark(#d5dbe1,#2c343c);--card:light-dark(#f4f6f8,#182027);--pow:light-dark(#d23f2a,#ff7a63);--hi:#ffd84a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700}
+h2{font-size:24px;margin:0 0 12px}
+p{margin:0 0 10px;max-width:70ch}
+.sub{color:var(--muted)}
+figure{margin:20px 0 0}
+.scroll{overflow-x:auto}
+svg{display:block;width:100%;min-width:720px;height:auto}
+svg text{font-family:Manrope,system-ui,sans-serif;fill:currentColor}
+.box{fill:var(--card);stroke:currentColor;stroke-width:1.4}
+.opt{fill:none;stroke:var(--muted);stroke-width:1.4;stroke-dasharray:6 5}
+.fc{fill:var(--hi);stroke:#101418;stroke-width:1.6}
+.fct{fill:#101418}
+.t{font-size:15px;font-weight:700}
+.s{font-size:12.5px;fill:var(--muted)}
+.fc~.s{fill:#3a3320}
+.sig{stroke:currentColor;stroke-width:1.6;fill:none}
+.pw{stroke:var(--pow);stroke-width:3;fill:none}
+.mech{stroke:var(--muted);stroke-width:1.6;fill:none;stroke-dasharray:3 4}
+.lb{font-size:12px;font-weight:600}
+.lbp{font-size:12px;font-weight:600;fill:var(--pow)}
+figcaption{color:var(--muted);font-size:14px;margin-top:10px;max-width:80ch}
+.key{display:flex;flex-wrap:wrap;gap:12px 28px;margin:18px 0 6px;color:var(--muted);font-size:14px}
+.key span{display:inline-flex;align-items:center;gap:8px}
+.key i{display:inline-block;width:28px;height:0;border-top:3px solid var(--pow)}
+.key i.g{border-top:2px solid var(--ink)}
+.key i.d{border-top:2px dashed var(--muted)}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin:8px 0 24px}
+.figs div{border-top:2px solid var(--ink);padding-top:8px}
+.figs b{display:block;font-size:30px;line-height:1.1}
+.figs .y b{background:var(--hi);color:#101418;display:inline-block;padding:0 6px}
+.figs span{display:block;color:var(--muted);font-size:14px;margin-top:4px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:13.5px}
+td.n,th.n{text-align:right;white-space:nowrap}
+tfoot td{font-weight:700;border-bottom:none}
+.tag{font-size:12.5px;color:var(--muted)}
+.note{color:var(--muted);font-size:14px;margin-top:12px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<main class="band">
+<h1>덕트 동축 드론: 부품 블록 다이어그램</h1>
+<p class="sub">지름 20–25 cm, 5–6인치 프롭 2개를 위아래로 겹쳐 반대로 돌리고, 출구의 날개판 4개로 자세를 잡는 구조. 비행 컨트롤러는 ArduPilot의 Coax 설정. Jetson은 이번 단계에서 뺌.</p>
+
+<figure>
+<div class="scroll">
+<svg viewBox="0 0 1100 640" role="img" aria-label="배터리 전원은 파워 모듈을 거쳐 ESC 두 개와 비행 컨트롤러로, BEC를 거쳐 서보 네 개로 간다. 비행 컨트롤러는 수신기와 옵티컬 플로우 센서를 입력으로 받고, ESC에 DShot, 서보에 PWM 신호를 보낸다.">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker>
+<marker id="ap" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--pow)"/></marker>
+</defs>
+
+<!-- power lines -->
+<path class="pw" d="M200,335 H258" marker-end="url(#ap)"/>
+<path class="pw" d="M430,318 H455 V22 H845 V58" marker-end="url(#ap)"/>
+<text class="lbp" x="600" y="16">배터리 전압 (14.8 V)</text>
+<path class="pw" d="M430,350 H590 V264" marker-end="url(#ap)"/>
+<text class="lbp" x="470" y="372">5 V + 전압·전류</text>
+<path class="pw" d="M115,370 V495 H258" marker-end="url(#ap)"/>
+<path class="pw" d="M430,495 H845 V374" marker-end="url(#ap)"/>
+<text class="lbp" x="600" y="488">5–6 V 서보 전원</text>
+<path class="pw" d="M920,95 H948" marker-end="url(#ap)"/>
+<text class="lbp" x="921" y="85">3상</text>
+
+<!-- signal lines -->
+<path class="sig" d="M200,75 H258" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text class="lb" x="203" y="66">2.4 GHz</text>
+<path class="sig" d="M430,75 H540 V108" marker-end="url(#a)"/>
+<text class="lb" x="440" y="66">CRSF</text>
+<path class="sig" d="M430,195 H488" marker-end="url(#a)"/>
+<text class="lb" x="436" y="186">I²C</text>
+<path class="sig" d="M200,248 H488" stroke-dasharray="5 4" marker-end="url(#a)"/>
+<text class="lb" x="232" y="268">텔레메트리 (선택)</text>
+<path class="sig" d="M690,140 H730 V95 H768" marker-end="url(#a)"/>
+<text class="lb" x="696" y="131">DShot ×2</text>
+<path class="sig" d="M690,230 H730 V335 H768" marker-end="url(#a)"/>
+<text class="lb" x="696" y="222">PWM ×4</text>
+<path class="mech" d="M920,335 H948"/>
+<text class="lb" x="922" y="326">링크</text>
+
+<!-- ground side -->
+<rect class="opt" x="30" y="40" width="170" height="70" rx="8"/>
+<text class="t" x="44" y="68">조종기</text><text class="s" x="44" y="90">지상, 없으면 구매</text>
+<rect class="opt" x="30" y="160" width="170" height="110" rx="8"/>
+<text class="t" x="44" y="188">지상 PC</text><text class="s" x="44" y="210">Mission Planner</text><text class="s" x="44" y="228">나중에 AI 추론</text><text class="s" x="44" y="246">(Jetson은 그다음)</text>
+
+<!-- column 2 -->
+<rect class="box" x="260" y="40" width="170" height="70" rx="8"/>
+<text class="t" x="274" y="68">RC 수신기</text><text class="s" x="274" y="90">ELRS</text>
+<rect class="box" x="260" y="160" width="170" height="70" rx="8"/>
+<text class="t" x="274" y="188">옵티컬 플로우</text><text class="s" x="274" y="210">+ 거리센서, 아래 방향</text>
+<rect class="box" x="30" y="300" width="170" height="70" rx="8"/>
+<text class="t" x="44" y="328">배터리</text><text class="s" x="44" y="350">4S LiPo 1300–1800</text>
+<rect class="box" x="260" y="300" width="170" height="70" rx="8"/>
+<text class="t" x="274" y="328">파워 모듈</text><text class="s" x="274" y="350">전원 분배 + 측정</text>
+<rect class="box" x="260" y="460" width="170" height="70" rx="8"/>
+<text class="t" x="274" y="488">BEC</text><text class="s" x="274" y="510">서보 전용, 3 A 이상</text>
+
+<!-- flight controller -->
+<rect class="fc" x="490" y="110" width="200" height="150" rx="10"/>
+<text class="t fct" x="508" y="142">비행 컨트롤러</text>
+<text class="s" x="508" y="166" style="fill:#3a3320">Pixhawk 6C mini</text>
+<text class="s" x="508" y="184" style="fill:#3a3320">또는 Matek H743</text>
+<text class="s" x="508" y="208" style="fill:#3a3320">ArduPilot · Coax 설정</text>
+<text class="s" x="508" y="240" style="fill:#3a3320;font-weight:700">자체 구매 (컴퓨터 계열)</text>
+
+<!-- actuators -->
+<rect class="box" x="770" y="60" width="150" height="70" rx="8"/>
+<text class="t" x="784" y="88">ESC ×2</text><text class="s" x="784" y="110">35 A, DShot</text>
+<rect class="box" x="950" y="60" width="130" height="70" rx="8"/>
+<text class="t" x="964" y="88">모터 ×2</text><text class="s" x="964" y="110">위 CW · 아래 CCW</text>
+<rect class="box" x="770" y="300" width="150" height="70" rx="8"/>
+<text class="t" x="784" y="328">서보 ×4</text><text class="s" x="784" y="350">고속 디지털</text>
+<rect class="box" x="950" y="300" width="130" height="70" rx="8"/>
+<text class="t" x="964" y="328">날개판 ×4</text><text class="s" x="964" y="350">덕트 출구</text>
+<rect class="box" x="950" y="160" width="130" height="90" rx="8"/>
+<text class="t" x="964" y="188">프롭 ×2</text><text class="s" x="964" y="210">5–6인치</text><text class="s" x="964" y="228">CW + CCW</text>
+<path class="mech" d="M1015,130 V160"/>
+<rect class="opt" x="950" y="420" width="130" height="80" rx="8"/>
+<text class="t" x="964" y="448">덕트·프레임</text><text class="s" x="964" y="470">3D 프린트</text><text class="s" x="964" y="488">모두 장착</text>
+<rect class="opt" x="490" y="400" width="200" height="60" rx="8"/>
+<text class="t" x="508" y="426">FPV 카메라 + VTX</text><text class="s" x="508" y="446">선택 (권장 구성)</text>
+
+<!-- test bench -->
+<rect class="opt" x="30" y="570" width="1050" height="56" rx="8"/>
+<text class="t" x="48" y="604">추력 시험대 (기체와 별도)</text>
+<text class="s" x="290" y="604">보유한 아두이노 + 로드셀 + HX711 → ESC·모터·프롭 1개 추력 측정, 동축은 ×1.6으로 보수적으로 잡음</text>
+</svg>
+</div>
+<div class="key">
+<span><i></i>전원</span>
+<span><i class="g"></i>신호</span>
+<span><i class="d"></i>무선, 기계 연결, 선택 항목</span>
+</div>
+<figcaption>배터리 전력은 파워 모듈에서 ESC 두 개와 비행 컨트롤러로 나뉘고, 서보는 BEC로 따로 받는다. 비행 컨트롤러는 수신기·센서를 읽어 모터 회전수(요)와 날개판 각도(롤·피치)를 정한다.</figcaption>
+</figure>
+</main>
+
+<section class="band">
+<h2>필요한 부품과 대략 비용</h2>
+<div class="figs">
+<div class="y"><b>42–80만 원</b><span>학교 지원 대상 (모터·센서 등 부품)</span></div>
+<div><b>13–30만 원</b><span>자체 구매: 비행 컨트롤러</span></div>
+<div><b>+17–40만 원</b><span>조종기·충전기가 없을 때</span></div>
+</div>
+<table class="stack">
+<thead><tr><th>블록</th><th>들어가는 것</th><th>지원</th><th class="n">최소 (만 원)</th><th class="n">권장 (만 원)</th></tr></thead>
+<tbody id="rows"></tbody>
+<tfoot><tr><td>합계</td><td></td><td></td><td class="n">약 55</td><td class="n">약 110</td></tr></tfoot>
+</table>
+<p class="note">국내 쇼핑몰·알리 대략 시세이며 2026-12-21 기준으로 확인한 가격이 아님. 첫 기체는 프롭·서보·덕트가 자주 부서지므로 예비비 20%를 더 잡을 것.</p>
+</section>
+
+<script>
+{
+const rows=[
+['추진','모터 2306–2207급 ×2 (+예비 1), 프롭 5–6인치 여러 세트, ESC 35 A ×2','지원',11,20],
+['자세 제어','고속 디지털 서보 ×4 (+예비 1), 날개판 축 Ø2 카본 + MR63 베어링','지원',7,15],
+['비행 컨트롤러','Matek H743 (최소) / Pixhawk 6C mini (권장), ArduPilot','자체',13,30],
+['센서','옵티컬 플로우 + 거리센서 (Matek 3901-L0X급)','지원',4,5],
+['조종 링크','ELRS 수신기','지원',2,3],
+['전원','4S LiPo ×2, 파워 모듈, 서보용 BEC','지원',10,16],
+['기체','덕트·프레임 필라멘트 (PETG, 카본 나일론), 볼트·전선·XT30','지원',6,10],
+['FPV','카메라 + 영상 송신기','지원',0,8],
+['추력 시험대','로드셀 + HX711 (아두이노는 보유)','지원',1.5,2]
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('rows').innerHTML=rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="tag">${esc(r[2])}</td><td class="n">${r[3]||'—'}</td><td class="n">${r[4]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
