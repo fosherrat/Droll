@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>덕트 동축 드론 블록 다이어그램</title>
-<meta name="claude:search" content="A block diagram of a small ducted coaxial drone: battery, power module, BEC, flight controller running ArduPilot, ESCs, two counter-rotating motors, four vane servos, optical flow sensor and RC link, with power and signal lines. Below it, a parts table with quantities and rough cost ranges. Also called a system diagram, wiring overview or bill of materials.">
+<meta name="claude:search" content="A block diagram of a small ducted coaxial drone: battery, power module, BEC, flight controller running ArduPilot, ESCs, two counter-rotating motors, four vane servos, optical flow sensor and RC link, with power and signal lines. Below it, a parts list with shop links and prices, and a compatibility check table. Also called a system diagram, wiring overview or bill of materials.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700&display=swap">
@@ -77,7 +77,7 @@ tfoot td{font-weight:700;border-bottom:none}
 <text class="lbp" x="470" y="372">5 V + 전압·전류</text>
 <path class="pw" d="M115,370 V495 H258" marker-end="url(#ap)"/>
 <path class="pw" d="M430,495 H845 V374" marker-end="url(#ap)"/>
-<text class="lbp" x="600" y="488">5–6 V 서보 전원</text>
+<text class="lbp" x="600" y="488">6 V 서보 전원</text>
 <path class="pw" d="M920,95 H948" marker-end="url(#ap)"/>
 <text class="lbp" x="921" y="85">3상</text>
 
@@ -87,7 +87,7 @@ tfoot td{font-weight:700;border-bottom:none}
 <path class="sig" d="M430,75 H540 V108" marker-end="url(#a)"/>
 <text class="lb" x="440" y="66">CRSF</text>
 <path class="sig" d="M430,195 H488" marker-end="url(#a)"/>
-<text class="lb" x="436" y="186">I²C</text>
+<text class="lb" x="433" y="186">MSP</text>
 <path class="sig" d="M200,248 H488" stroke-dasharray="5 4" marker-end="url(#a)"/>
 <text class="lb" x="232" y="268">텔레메트리 (선택)</text>
 <path class="sig" d="M690,140 H730 V95 H768" marker-end="url(#a)"/>
@@ -105,35 +105,35 @@ tfoot td{font-weight:700;border-bottom:none}
 
 <!-- column 2 -->
 <rect class="box" x="260" y="40" width="170" height="70" rx="8"/>
-<text class="t" x="274" y="68">RC 수신기</text><text class="s" x="274" y="90">ELRS</text>
+<text class="t" x="274" y="68">RC 수신기</text><text class="s" x="274" y="90">RadioMaster RP1 V2</text>
 <rect class="box" x="260" y="160" width="170" height="70" rx="8"/>
-<text class="t" x="274" y="188">옵티컬 플로우</text><text class="s" x="274" y="210">+ 거리센서, 아래 방향</text>
+<text class="t" x="274" y="188">옵티컬 플로우</text><text class="s" x="274" y="210">Matek 3901-L0X</text>
 <rect class="box" x="30" y="300" width="170" height="70" rx="8"/>
-<text class="t" x="44" y="328">배터리</text><text class="s" x="44" y="350">4S LiPo 1300–1800</text>
+<text class="t" x="44" y="328">배터리</text><text class="s" x="44" y="350">4S 1500 mAh XT60</text>
 <rect class="box" x="260" y="300" width="170" height="70" rx="8"/>
-<text class="t" x="274" y="328">파워 모듈</text><text class="s" x="274" y="350">전원 분배 + 측정</text>
+<text class="t" x="274" y="328">전원 분배·전류 센서</text><text class="s" x="274" y="350">FC 보드에 내장</text>
 <rect class="box" x="260" y="460" width="170" height="70" rx="8"/>
-<text class="t" x="274" y="488">BEC</text><text class="s" x="274" y="510">서보 전용, 3 A 이상</text>
+<text class="t" x="274" y="488">서보 BEC</text><text class="s" x="274" y="510">FC 내장, 점퍼 6 V</text>
 
 <!-- flight controller -->
 <rect class="fc" x="490" y="110" width="200" height="150" rx="10"/>
 <text class="t fct" x="508" y="142">비행 컨트롤러</text>
-<text class="s" x="508" y="166" style="fill:#3a3320">Pixhawk 6C mini</text>
-<text class="s" x="508" y="184" style="fill:#3a3320">또는 Matek H743</text>
-<text class="s" x="508" y="208" style="fill:#3a3320">ArduPilot · Coax 설정</text>
+<text class="s" x="508" y="166" style="fill:#3a3320">Matek H743-WING V3</text>
+<text class="s" x="508" y="184" style="fill:#3a3320">모터 = 출력 1·2</text>
+<text class="s" x="508" y="208" style="fill:#3a3320">ArduPilot · Coax, 날개판 3–6</text>
 <text class="s" x="508" y="240" style="fill:#3a3320;font-weight:700">자체 구매 (컴퓨터 계열)</text>
 
 <!-- actuators -->
 <rect class="box" x="770" y="60" width="150" height="70" rx="8"/>
-<text class="t" x="784" y="88">ESC ×2</text><text class="s" x="784" y="110">35 A, DShot</text>
+<text class="t" x="784" y="88">4-in-1 ESC</text><text class="s" x="784" y="110">BLS 50A, 2채널 사용</text>
 <rect class="box" x="950" y="60" width="130" height="70" rx="8"/>
-<text class="t" x="964" y="88">모터 ×2</text><text class="s" x="964" y="110">위 CW · 아래 CCW</text>
+<text class="t" x="964" y="88">모터 ×2</text><text class="s" x="964" y="110">XING2 2207</text>
 <rect class="box" x="770" y="300" width="150" height="70" rx="8"/>
-<text class="t" x="784" y="328">서보 ×4</text><text class="s" x="784" y="350">고속 디지털</text>
+<text class="t" x="784" y="328">서보 ×4</text><text class="s" x="784" y="350">EMAX ES08MD II</text>
 <rect class="box" x="950" y="300" width="130" height="70" rx="8"/>
 <text class="t" x="964" y="328">날개판 ×4</text><text class="s" x="964" y="350">덕트 출구</text>
 <rect class="box" x="950" y="160" width="130" height="90" rx="8"/>
-<text class="t" x="964" y="188">프롭 ×2</text><text class="s" x="964" y="210">5–6인치</text><text class="s" x="964" y="228">CW + CCW</text>
+<text class="t" x="964" y="188">프롭 ×2</text><text class="s" x="964" y="210">HQ 5×4.3×3</text><text class="s" x="964" y="228">CW + CCW</text>
 <path class="mech" d="M1015,130 V160"/>
 <rect class="opt" x="950" y="420" width="130" height="80" rx="8"/>
 <text class="t" x="964" y="448">덕트·프레임</text><text class="s" x="964" y="470">3D 프린트</text><text class="s" x="964" y="488">모두 장착</text>
@@ -151,40 +151,64 @@ tfoot td{font-weight:700;border-bottom:none}
 <span><i class="g"></i>신호</span>
 <span><i class="d"></i>무선, 기계 연결, 선택 항목</span>
 </div>
-<figcaption>배터리 전력은 파워 모듈에서 ESC 두 개와 비행 컨트롤러로 나뉘고, 서보는 BEC로 따로 받는다. 비행 컨트롤러는 수신기·센서를 읽어 모터 회전수(요)와 날개판 각도(롤·피치)를 정한다.</figcaption>
+<figcaption>배터리 전력은 비행 컨트롤러 보드의 전원 분배부에서 ESC와 보드로 나뉘고, 서보는 보드 내장 BEC(6 V)로 받는다. 보드 출력은 1–2 / 3–6 / 7–10 / 11–12번이 묶여 있어 DShot과 서보 PWM을 같은 묶음에 섞을 수 없으므로 모터를 1·2번, 날개판을 3–6번에 둔다. 비행 컨트롤러는 수신기·센서를 읽어 모터 회전수(요)와 날개판 각도(롤·피치)를 정한다.</figcaption>
 </figure>
 </main>
 
 <section class="band">
-<h2>필요한 부품과 대략 비용</h2>
+<h2>구매 목록과 링크</h2>
 <div class="figs">
-<div class="y"><b>42–80만 원</b><span>학교 지원 대상 (모터·센서 등 부품)</span></div>
-<div><b>13–30만 원</b><span>자체 구매: 비행 컨트롤러</span></div>
-<div><b>+17–40만 원</b><span>조종기·충전기가 없을 때</span></div>
+<div class="y"><b>약 53만 원</b><span>학교 지원 대상 부품</span></div>
+<div><b>약 19만 원</b><span>자체 구매: 비행 컨트롤러</span></div>
+<div><b>+17–20만 원</b><span>조종기·충전기가 없을 때</span></div>
 </div>
 <table class="stack">
-<thead><tr><th>블록</th><th>들어가는 것</th><th>지원</th><th class="n">최소 (만 원)</th><th class="n">권장 (만 원)</th></tr></thead>
+<thead><tr><th>부품</th><th>선택</th><th class="n">수량</th><th class="n">단가</th><th>링크</th><th>지원</th></tr></thead>
 <tbody id="rows"></tbody>
-<tfoot><tr><td>합계</td><td></td><td></td><td class="n">약 55</td><td class="n">약 110</td></tr></tfoot>
 </table>
-<p class="note">국내 쇼핑몰·알리 대략 시세이며 2026-12-21 기준으로 확인한 가격이 아님. 첫 기체는 프롭·서보·덕트가 자주 부서지므로 예비비 20%를 더 잡을 것.</p>
+<p class="note">검색 시점 판매가, 1달러 ≈ 1,450원 가정. 프롭·서보·배터리·HX711 같은 소모품은 알리익스프레스가 더 쌈. Matek 비행 컨트롤러는 알리에 가짜가 있다는 보고가 있어 공인 판매점에서 살 것. 해외 주문은 한 번에 150달러(미국 200달러) 이하로 나누면 관세 면제. 첫 기체는 예비비 20%를 더 잡을 것.</p>
+</section>
+
+<section class="band">
+<h2>호환성: 두 곳만 설정이 필요</h2>
+<table class="stack">
+<thead><tr><th>연결</th><th>확인한 내용</th><th>결과</th></tr></thead>
+<tbody id="compat"></tbody>
+</table>
 </section>
 
 <script>
 {
 const rows=[
-['추진','모터 2306–2207급 ×2 (+예비 1), 프롭 5–6인치 여러 세트, ESC 35 A ×2','지원',11,20],
-['자세 제어','고속 디지털 서보 ×4 (+예비 1), 날개판 축 Ø2 카본 + MR63 베어링','지원',7,15],
-['비행 컨트롤러','Matek H743 (최소) / Pixhawk 6C mini (권장), ArduPilot','자체',13,30],
-['센서','옵티컬 플로우 + 거리센서 (Matek 3901-L0X급)','지원',4,5],
-['조종 링크','ELRS 수신기','지원',2,3],
-['전원','4S LiPo ×2, 파워 모듈, 서보용 BEC','지원',10,16],
-['기체','덕트·프레임 필라멘트 (PETG, 카본 나일론), 볼트·전선·XT30','지원',6,10],
-['FPV','카메라 + 영상 송신기','지원',0,8],
-['추력 시험대','로드셀 + HX711 (아두이노는 보유)','지원',1.5,2]
+['비행 컨트롤러','Matek H743-WING V3','1','£96–110',[['HobbyRC UK','https://hobbyrc.co.uk/matek-h743-wing-v3-flight-controller'],['3DXR','https://www.3dxr.co.uk/products/matek-systems-flight-controller-h743-wing-v3']],'자체'],
+['모터','iFlight XING2 2207 2755KV','2 + 1','$21.99',[['iFlight 공식','https://shop.iflight.com/xing2-2207-4s-6s-fpv-motor-unibell-pro1464'],['RobotShop','https://robotshop.com/products/iflight-xing2-2207-fpv-motor-unibell-2755kv']],'지원'],
+['ESC','SpeedyBee BLS 50A 4-in-1, 3–6S','1','약 $45',[['RaceDayQuads','https://www.racedayquads.com/products/speedybee-bls-50a-3-6s-30x30-4in1-esc']],'지원'],
+['프롭','HQProp 5×4.3×3 V1S (CW 2 + CCW 2)','3봉','$3.69–4.99',[['GetFPV','https://www.getfpv.com/hqprop-dp-5x4-3x3-pc-v1s-light-green-propeller-3-blade-2cw-2ccw-bag.html'],['알리 검색','https://ko.aliexpress.com/w/wholesale-hqprop-5x4.3x3.html']],'지원'],
+['날개판 서보','EMAX ES08MD II','4 + 1','약 $11.5',[['RaceDayQuads','https://www.racedayquads.com/products/emax-es08md-ii-12g-digital-metal-gear-servo'],['알리 검색','https://ko.aliexpress.com/w/wholesale-es08md-ii.html']],'지원'],
+['플로우 + 거리센서','Matek 3901-L0X','1','$35.99',[['RaceDayQuads','https://www.racedayquads.com/collections/new-products/products/matek-3901-l0x-optical-flow-lidar-sensor'],['3DXR','https://www.3dxr.co.uk/products/matek-systems-optical-flow-lidar-sensor-3901-l0x']],'지원'],
+['수신기','RadioMaster RP1 V2 (ELRS 2.4 GHz)','1','$18.99',[['RadioMaster 공식','https://www.radiomasterrc.com/products/rp1-expresslrs-2-4ghz-nano-receiver']],'지원'],
+['배터리','CNHL Black 4S 1500 mAh 100C XT60','2','가격 확인 필요',[['GetFPV','https://www.getfpv.com/cnhl-black-series-100c-4s-lipo-battery-1500mah.html']],'지원'],
+['조종기 (없으면)','RadioMaster Pocket ELRS','1','$55–78',[['RaceDayQuads','https://www.racedayquads.com/products/radiomaster-pocket-edgetx-rc-transmitter-choose-version']],'—'],
+['충전기 (없으면)','ISDT 608AC','1','$60–65',[['Progressive RC','https://www.progressiverc.com/products/isdt-608ac']],'—'],
+['시험대 로드셀','5 kg 4선식 풀브리지','1','13,000원',[['디바이스마트','https://www.devicemart.co.kr/goods/view?no=1360976']],'지원'],
+['시험대 앰프','HX711 모듈','1','1,700원~',[['디바이스마트','https://www.devicemart.co.kr/goods/view?no=15008022']],'지원'],
+['기타','XT60, 실리콘 전선, M2·M3 볼트, Ø2 카본봉, MR63, PETG','—','5–10만 원',[],'지원']
+];
+const compat=[
+['출력 핀 묶음','Coax 기본값은 모터 5·6번인데 3–6번이 한 타이머라 날개판 3·4번이 멈춤. SERVO1·2_FUNCTION = 37·38, SERVO3–6_FUNCTION = 33–36으로 옮김','설정 필요'],
+['서보 전압','ES08MD II는 4.8–6.0 V, 보드 서보 레일은 점퍼 5 / 6 / 7.2 V','6 V 점퍼 필요'],
+['배터리 ↔ FC·ESC','FC 3–8S, ESC 3–6S, 4S 사용','OK'],
+['모터 ↔ ESC','모터 최대 40.35 A, ESC 연속 50 A','OK'],
+['모터 ↔ 프롭','M5 축 = 프롭 5 mm 구멍, 마운트 16×16 M3','OK'],
+['동축 방향','위 CW·아래 CCW, 회전 방향은 ESC 설정으로 바꿈','OK'],
+['수신기','ELRS 2.4 GHz 양쪽, CRSF로 FC UART (SERIALx_PROTOCOL 23)','OK'],
+['플로우 센서','MSP, ArduPilot 4.1 이상 (FLOW_TYPE 7, RNGFND1_TYPE 32), 거리 약 2 m까지','OK'],
+['덕트','5인치 = 127 mm, 덕트 안지름 약 129 mm면 바깥 20–25 cm 안에 들어감','OK']
 ];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('rows').innerHTML=rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="tag">${esc(r[2])}</td><td class="n">${r[3]||'—'}</td><td class="n">${r[4]}</td></tr>`).join('');
+document.getElementById('rows').innerHTML=rows.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td class="n">${esc(r[2])}</td><td class="n">${esc(r[3])}</td><td>${r[4].map(l=>`<a href="${esc(l[1])}">${esc(l[0])}</a>`).join(' · ')||'국내 쇼핑몰'}</td><td class="tag">${esc(r[5])}</td></tr>`).join('');
+document.getElementById('compat').innerHTML=compat.map(r=>`<tr><td><b>${esc(r[0])}</b></td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
+addEventListener('claude:export',e=>e.detail.setRows('#rows',rows.map(r=>({부품:r[0],선택:r[1],수량:r[2],단가:r[3],링크:r[4].map(l=>l[0]+' '+l[1]).join(', '),지원:r[5]}))));
 }
 </script>
 </body>
