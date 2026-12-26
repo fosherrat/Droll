@@ -20,7 +20,7 @@
 | 10 | 충전기 (없으면) | **ISDT 608AC** (AC 내장) | 1 | $60–65 | [Progressive RC](https://www.progressiverc.com/products/isdt-608ac) | ? |
 | 11 | 추력 시험대 로드셀 | 5 kg 4선식 풀브리지 | 1 | 13,000원 | [디바이스마트](https://www.devicemart.co.kr/goods/view?no=1360976) | 지원 |
 | 12 | 추력 시험대 앰프 | HX711 모듈 | 1 | 1,700–5,000원 | [디바이스마트](https://www.devicemart.co.kr/goods/view?no=15008022) | 지원 |
-| 13 | 기타 | XT60 커넥터, 실리콘 전선 16/22 AWG, M3·M2 볼트, Ø2 카본봉, MR63 베어링, PETG 필라멘트 | — | 약 5–10만 원 | 국내 (디바이스마트, 엘레파츠) | 지원 |
+| 13 | 기타 | XT60 커넥터, 실리콘 전선 16/22 AWG, M3·M2 볼트, Ø3 카본봉 (MR63 안지름이 3 mm), MR63 베어링, PETG 필라멘트 | — | 약 5–10만 원 | 국내 (디바이스마트, 엘레파츠) | 지원 |
 
 **알리익스프레스:** 프롭, 서보, 배터리, HX711, 볼트처럼 싼 소모품은 알리가 가장 쌈 ([검색: HQProp 5x4.3x3](https://ko.aliexpress.com/w/wholesale-hqprop-5x4.3x3.html), [검색: ES08MD II](https://ko.aliexpress.com/w/wholesale-es08md-ii.html)).
 단 **Matek 비행 컨트롤러는 알리에서 가짜가 팔린다는 보고가 있으니** 공인 판매점에서만 살 것 ([ArduPilot 포럼](https://discuss.ardupilot.org/t/fake-matek-flight-controllers/118247)).
@@ -61,7 +61,13 @@
 
 ### 무게와 추력 (추정, 시험대로 확인할 것)
 - 무게: 모터 63 + 프롭 8 + ESC 14 + 서보 48 + 비행 컨트롤러·센서·수신기 약 40 + 배터리 183 + 덕트·프레임 150–200 + 전선 30 ≈ **540–590 g**.
-- 2207 / 5인치 / 4S 모터 1개 최대 추력은 보통 1.2–1.5 kg (이 모터의 실측표는 못 찾음). 동축 ×1.6이면 약 2 kg 이상 → 추력이 무게의 3배 이상으로 여유 있음.
+- 3D 모델 기준 갱신 (2026-12-26): PETG 약 312 g, TPU 약 18 g 출력. 배선을 뺀 전체 약 **730 g**, 전선 30 g을 더하면 약 **760 g**. 프레임이 위 추정보다 무거움.
+- 2207 / 5인치 / 4S 모터 1개 최대 추력은 보통 1.2–1.5 kg (이 모터의 실측표는 못 찾음). 동축 ×1.6이면 약 2 kg 이상 → 760 g 기준 추력이 무게의 약 2.6배 (추정).
+
+### 3D 모델과 렌더링
+- 돌려 볼 수 있는 모델: https://claude.ai/artifact/VtUgrem25SLn9gfi4nzfyv
+- 그림: `renders/` (전체, 아래쪽, 단면, 추진부, 분해도). 전선은 그리지 않음.
+- 부품 크기는 판매처 표기값. 커넥터·칩 배치, 모터 내부, 프로펠러 날개 모양은 어림한 것.
 
 ## 출처
 - ArduPilot 소스: [AP_MotorsCoax.cpp](https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_Motors/AP_MotorsCoax.cpp), [MatekH743 hwdef.dat](https://github.com/ArduPilot/ardupilot/blob/master/libraries/AP_HAL_ChibiOS/hwdef/MatekH743/hwdef.dat)
