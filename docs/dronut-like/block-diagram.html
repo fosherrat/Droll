@@ -109,7 +109,7 @@ tfoot td{font-weight:700;border-bottom:none}
 <rect class="box" x="260" y="160" width="170" height="70" rx="8"/>
 <text class="t" x="274" y="188">옵티컬 플로우</text><text class="s" x="274" y="210">Matek 3901-L0X</text>
 <rect class="box" x="30" y="300" width="170" height="70" rx="8"/>
-<text class="t" x="44" y="328">배터리</text><text class="s" x="44" y="350">4S 1500 mAh XT60</text>
+<text class="t" x="44" y="328">배터리</text><text class="s" x="44" y="350">2S 1500 mAh ×2 직렬</text>
 <rect class="box" x="260" y="300" width="170" height="70" rx="8"/>
 <text class="t" x="274" y="328">전원 분배·전류 센서</text><text class="s" x="274" y="350">FC 보드에 내장</text>
 <rect class="box" x="260" y="460" width="170" height="70" rx="8"/>
@@ -187,7 +187,7 @@ const rows=[
 ['날개판 서보','EMAX ES08MD II','4 + 1','약 $11.5',[['RaceDayQuads','https://www.racedayquads.com/products/emax-es08md-ii-12g-digital-metal-gear-servo'],['알리 검색','https://ko.aliexpress.com/w/wholesale-es08md-ii.html']],'지원'],
 ['플로우 + 거리센서','Matek 3901-L0X','1','$35.99',[['RaceDayQuads','https://www.racedayquads.com/collections/new-products/products/matek-3901-l0x-optical-flow-lidar-sensor'],['3DXR','https://www.3dxr.co.uk/products/matek-systems-optical-flow-lidar-sensor-3901-l0x']],'지원'],
 ['수신기','RadioMaster RP1 V2 (ELRS 2.4 GHz)','1','$18.99',[['RadioMaster 공식','https://www.radiomasterrc.com/products/rp1-expresslrs-2-4ghz-nano-receiver']],'지원'],
-['배터리','CNHL Black 4S 1500 mAh 100C XT60','2','가격 확인 필요',[['GetFPV','https://www.getfpv.com/cnhl-black-series-100c-4s-lipo-battery-1500mah.html']],'지원'],
+['배터리','CNHL Black 2S 1500 mAh 100C XT60, 2개 직렬 (4S 팩 금지)','4','가격 확인 필요',[['CNHL','https://chinahobbyline.com/products/cnhl-black-series-1500mah-7-4v-2s-100c-lipo-battery-with-xt60-plug']],'지원'],
 ['조종기 (없으면)','RadioMaster Pocket ELRS','1','$55–78',[['RaceDayQuads','https://www.racedayquads.com/products/radiomaster-pocket-edgetx-rc-transmitter-choose-version']],'—'],
 ['충전기 (없으면)','ISDT 608AC','1','$60–65',[['Progressive RC','https://www.progressiverc.com/products/isdt-608ac']],'—'],
 ['시험대 로드셀','5 kg 4선식 풀브리지','1','13,000원',[['디바이스마트','https://www.devicemart.co.kr/goods/view?no=1360976']],'지원'],
@@ -197,7 +197,7 @@ const rows=[
 const compat=[
 ['출력 핀 묶음','Coax 기본값은 모터 5·6번인데 3–6번이 한 타이머라 날개판 3·4번이 멈춤. SERVO1·2_FUNCTION = 37·38, SERVO3–6_FUNCTION = 33–36으로 옮김','설정 필요'],
 ['서보 전압','ES08MD II는 4.8–6.0 V, 보드 서보 레일은 점퍼 5 / 6 / 7.2 V','6 V 점퍼 필요'],
-['배터리 ↔ FC·ESC','FC 3–8S, ESC 3–6S, 4S 사용','OK'],
+['배터리 ↔ FC·ESC','FC 3–8S, ESC 3–6S, 2S 두 개를 직렬로 묶어 4S 사용','OK'],
 ['모터 ↔ ESC','모터 최대 40.35 A, ESC 연속 50 A','OK'],
 ['모터 ↔ 프롭','M5 축 = 프롭 5 mm 구멍, 마운트 16×16 M3','OK'],
 ['동축 방향','위 CW·아래 CCW, 회전 방향은 ESC 설정으로 바꿈','OK'],
