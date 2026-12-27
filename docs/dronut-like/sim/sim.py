@@ -6,15 +6,15 @@ P 안의 값 중 '추정'은 추력 시험대에서 재서 바꿔야 한다.
 import json, os
 import numpy as np, mujoco
 H = os.path.dirname(os.path.abspath(__file__))
-B = json.load(open(H + '/body.json'))
+BODY = {n: json.load(open(f'{H}/{n}.json')) for n in ('body', 'body_before')}
 RHO, G = 1.2, 9.81
-P0 = dict(
+P0 = dict(body='body', zfoot=-.137,   # body_before = 베인을 키우기 전
     A=np.pi * (.0645**2 - .013**2),   # 출구 면적
     Tmax=19.6,       # 최대 추력 N (추정)
     tau_m=.05,       # 모터 지연 s (추정)
     kq=.013,         # 프롭 토크/추력 m (추정)
-    Sv=.0485 * .024, # 베인 1장 면적
-    zv=-.056, rv=.038,
+    Sv=.0485 * .036, # 베인 1장 면적
+    zv=-.076, rv=.038,
     cla=3.0,         # 베인 양력 기울기 1/rad (추정, 종횡비 2)
     stall=np.radians(20), kv=1.0,
     zram=.060,       # 옆바람 운동량 항력 작용 높이 (추정, 입구 바로 위)
@@ -28,21 +28,22 @@ LIM = np.radians(25)
 K0 = dict(att=5.0, rp=14., ri=14., rd=.35, yatt=2.5, yp=6., yi=3., px=.9, vp=2.2, vi=.7, zp=1.5, zvp=5., zvi=2.5, tilt=np.radians(15), vmax=1.0)
 
 def xml(p):
+    B = BODY[p['body']]
     c = np.array(B['cg']) + p['dcg']; J = np.array(B['J'])
     mesh = lambda n, rgba: f'<geom type="mesh" mesh="{n}" rgba="{rgba}" contype="0" conaffinity="0" group="2" mass="0"/>'
     names = ['white', 'cover', 'dark', 'orange', 'prop_up', 'prop_low'] + [f'vane{i}' for i in range(4)]
-    feet = ''.join(f'<geom type="sphere" size=".0027" pos="{.094*np.cos(a):.5f} {.094*np.sin(a):.5f} -.117" mass="0" rgba="0 0 0 0" friction="0.8 .01 .001" solref=".01 1"/>' for a in np.arange(16) * np.pi / 8)
+    feet = ''.join(f'<geom type="sphere" size=".0027" pos="{.094*np.cos(a):.5f} {.094*np.sin(a):.5f} {p['zfoot']}" mass="0" rgba="0 0 0 0" friction="0.8 .01 .001" solref=".01 1"/>' for a in np.arange(16) * np.pi / 8)
     vanes = ''; dz = p['zv'] - P0['zv']; sz = p['Sv'] / P0['Sv']
     for i in range(4):
         a = i * np.pi / 2; u = np.round([np.cos(a), np.sin(a), 0], 6)
-        vanes += f'<body name="v{i}" pos="0 0 {-.054 + dz}"><joint name="v{i}" axis="{u[0]} {u[1]} 0" range="-25 25" damping="2e-5" armature="2e-6"/><inertial pos="{u[0]*.038} {u[1]*.038} -.006" mass="1e-4" diaginertia="2e-7 2e-7 2e-7"/>{mesh(f"vane{i}", ".91 .5 .17 1")}</body>'
+        vanes += f'<body name="v{i}" pos="0 0 {-.074 + dz}"><joint name="v{i}" axis="{u[0]} {u[1]} 0" range="-25 25" damping="2e-5" armature="2e-6"/><inertial pos="{u[0]*.038} {u[1]*.038} -.006" mass="1e-4" diaginertia="2e-7 2e-7 2e-7"/>{mesh(f"vane{i}", ".91 .5 .17 1")}</body>'
     return f'''<mujoco><compiler angle="degree" meshdir="{H}/meshes"/><option timestep=".001" integrator="implicitfast"/>
 <visual><global offwidth="1280" offheight="720"/><quality shadowsize="4096"/><headlight ambient=".45 .45 .45" diffuse=".35 .35 .35"/></visual>
 <asset>{''.join(f'<mesh name="{n}" file="{n}.stl" scale="1 1 {sz if n.startswith('vane') else 1}"/>' for n in names)}
 <texture name="sky" type="skybox" builtin="gradient" rgb1=".93 .95 .96" rgb2=".75 .8 .84" width="64" height="256"/>
 <texture name="g" type="2d" builtin="checker" rgb1=".83 .85 .86" rgb2=".76 .79 .8" width="512" height="512"/><material name="g" texture="g" texrepeat="12 12"/></asset>
 <worldbody><light pos="1 -2 4" dir="-.25 .45 -1" diffuse=".7 .7 .7"/><geom type="plane" size="6 6 .1" material="g" friction="0.8 .01 .001"/>
-<body name="d" pos="0 0 .12"><freejoint/><inertial pos="{c[0]} {c[1]} {c[2]}" mass="{B['mass']}" fullinertia="{J[0,0]} {J[1,1]} {J[2,2]} {J[0,1]} {J[0,2]} {J[1,2]}"/>
+<body name="d" pos="0 0 {-p["zfoot"] + .003}"><freejoint/><inertial pos="{c[0]} {c[1]} {c[2]}" mass="{B['mass']}" fullinertia="{J[0,0]} {J[1,1]} {J[2,2]} {J[0,1]} {J[0,2]} {J[1,2]}"/>
 {mesh('white','.91 .9 .87 1')}{mesh('cover','.17 .48 .5 1')}{mesh('dark','.2 .21 .24 1')}{mesh('orange','.91 .5 .17 1')}{feet}
 <body name="pu"><joint name="pu" axis="0 0 1" damping="0"/><inertial pos="0 0 .028" mass="1e-4" diaginertia="1e-7 1e-7 1e-7"/>{mesh('prop_up','.91 .5 .17 1')}</body>
 <body name="pl"><joint name="pl" axis="0 0 1" damping="0"/><inertial pos="0 0 -.028" mass="1e-4" diaginertia="1e-7 1e-7 1e-7"/>{mesh('prop_low','.91 .5 .17 1')}</body>
@@ -51,7 +52,7 @@ def xml(p):
 
 def fly(T=10., ref=None, wind=None, push=None, p=None, k=None, seed=0, start=None, frame=None, vane_stuck=None, control=True, rate_cmd=None):
     """ref(t)->(x,y,z,yaw), wind(t)->m/s 벡터, push(t)->N 벡터. 기록과 요약을 돌려준다."""
-    p = {**P0, **(p or {})}; k = {**K0, **(k or {})}; rng = np.random.default_rng(seed)
+    p = {**P0, **(p or {})}; B = BODY[p['body']]; k = {**K0, **(k or {})}; rng = np.random.default_rng(seed)
     m = mujoco.MjModel.from_xml_string(xml(p)); d = mujoco.MjData(m); bid = m.body('d').id
     ref = ref or (lambda t: (0, 0, 1., 0)); wind = wind or (lambda t: np.zeros(3)); push = push or (lambda t: np.zeros(3))
     if start is not None: d.qpos[:3] = start
@@ -79,7 +80,7 @@ def fly(T=10., ref=None, wind=None, push=None, p=None, k=None, seed=0, start=Non
             ws = np.array([k['att'] * (att_sp[0] - am[0]), k['att'] * (att_sp[1] - am[1]), k['yatt'] * ye]); ws = np.clip(ws, [-3, -3, -1.5], [3, 3, 1.5])
             if rate_cmd: ws = np.array(rate_cmd(t, am))
             e = ws - wf; df += (1 - np.exp(-dt * 2 * np.pi * 20)) * (-(wf - wprev) / dt - df); wprev = wf.copy()
-            if x[2] > .125 or t > 1: iw += np.array([k['ri'], k['ri'], k['yi']]) * e * dt
+            if x[2] > .008 - p['zfoot'] or t > 1: iw += np.array([k['ri'], k['ri'], k['yi']]) * e * dt
             al = np.array([k['rp'], k['rp'], k['yp']]) * e + iw + np.array([k['rd'], k['rd'], 0]) * df
             tq = al * J; q = .5 * RHO * max(.3 * mass * G, thr) / (RHO * p['A'])   # 설계 제어기는 명목값만 안다
             f = q * p['Sv'] * 3.0 * abs(p['zv'] - zcg0) * 2

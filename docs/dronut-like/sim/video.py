@@ -2,14 +2,14 @@
 import sys, subprocess, numpy as np, mujoco
 from PIL import Image, ImageDraw, ImageFont
 from sim import fly
-from tests import BETTER
+from tests import BEFORE
 WW, HH = 960, 540; FONT = lambda n: ImageFont.truetype('/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf', n)
 sq = lambda t: (0, 0, .8, 0) if t < 2.5 else (.8, 0, .8, 0) if t < 5 else (.8, .8, .8, np.pi/2) if t < 7.5 else (0, 0, .8, 0)
 W2 = lambda v: (lambda t: np.array([v * min(1, max(0, t - 1) / 1.5), 0, 0]))
 C = {'1': ('이륙 후 사각 이동과 90° 회전 (바람 없음)', 10, dict(ref=sq), WW),
-     '2': ('옆바람 1.0 m/s: 버팀', 7, dict(start=(0, 0, .8), ref=lambda t: (0, 0, .8, 0), wind=W2(1.)), WW),
-     '3': ('지금 설계, 옆바람 2.0 m/s: 밀려남', 7, dict(start=(0, 0, .8), ref=lambda t: (0, 0, .8, 0), wind=W2(2.)), WW // 2),
-     '4': ('베인 확대안, 옆바람 2.0 m/s: 버팀', 7, dict(start=(0, 0, .8), ref=lambda t: (0, 0, .8, 0), wind=W2(2.), p=BETTER), WW // 2)}
+     '2': ('옆바람 1.5 m/s: 버팀', 7, dict(start=(0, 0, .8), ref=lambda t: (0, 0, .8, 0), wind=W2(1.5)), WW),
+     '3': ('키우기 전, 옆바람 1.75 m/s: 밀려남', 7, dict(start=(0, 0, .8), ref=lambda t: (0, 0, .8, 0), wind=W2(1.75), p=BEFORE), WW // 2),
+     '4': ('베인 키운 뒤, 옆바람 1.75 m/s: 버팀', 7, dict(start=(0, 0, .8), ref=lambda t: (0, 0, .8, 0), wind=W2(1.75)), WW // 2)}
 def main(k, out):
     title, T, kw, w = C[k]; r = [None]; cam = mujoco.MjvCamera(); cam.azimuth, cam.elevation, cam.distance = 120, -14, 1.9 if w == WW else 2.6; opt = mujoco.MjvOption(); opt.geomgroup[:] = 1
     ff = subprocess.Popen(['ffmpeg', '-y', '-loglevel', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{w}x{HH}', '-r', '25', '-i', '-', '-c:v', 'libx264', '-crf', '20', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
