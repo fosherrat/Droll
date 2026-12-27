@@ -2,6 +2,7 @@
 
 구껍질, 옵니휠, 구슬 롤러를 뺀 버전.
 
+- `drone1-build-package.zip`: 구매 목록·나사 위치표·출력 파일·CAD를 모두 넣은 제작 묶음
 - `drone-body-step.zip`: 전체 조립 모델 (STEP, CAD에서 편집용)
 - `drone-body-print-files.zip`: 출력 부품별 STL (파일명의 `x2`, `x4`는 필요 개수)과 배치된 3MF
 - 재료: 착륙 링만 TPU 95A, 나머지는 PETG (약 393 g + TPU 약 18 g, 서포트 제외)
