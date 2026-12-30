@@ -1,0 +1,95 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>메쉬 구 안 ToF 지도 시험</title>
+<meta name="claude:search" content="드론을 감싼 메쉬 구 안에서 VL53L5CX 거리센서 4개로 실내 지도를 만들 수 있는지 시뮬레이션한 보고서. 메쉬 있음과 없음의 지도와 스캔 비교, 조건별 표, 센서 위치와 메쉬 추천, 책상 시험 절차와 합격 기준.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10181c);--ink:light-dark(#142126,#edf3f3);--mut:light-dark(#526167,#a5b4b8);--line:light-dark(#d5dcde,#2f3d43);--band:light-dark(#e3f1ef,#172a2c);--ok:light-dark(#00747c,#4cc9cf);--bad:light-dark(#c4145f,#ff6fa5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+section,header{padding:36px max(16px,calc((100% - 1160px)/2))}.band{background:var(--band)}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.15;margin:0 0 14px;max-width:22em}h2{font-size:25px;line-height:1.3;margin:0 0 12px}h3{font-size:17px;margin:22px 0 4px}
+p,li{max-width:46em}p{margin:0 0 12px}ul,ol{padding-left:1.3em;margin:0 0 12px}li{margin:4px 0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}.three h3{margin:0}.three p{font-size:15px;color:var(--mut);margin:0 0 6px}
+canvas{width:100%;aspect-ratio:1;display:block}svg{width:100%;height:340px;display:block}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:8px 12px 8px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600}
+.num td:nth-child(n+3):nth-child(-n+6),.num th:nth-child(n+3):nth-child(-n+6){text-align:right}.num{min-width:720px}
+.y{color:var(--ok);font-weight:700}.n{color:var(--bad);font-weight:700}.m{font-weight:700}small{font-size:14px;color:var(--mut)}a{color:var(--ok)}
+.cap{font-size:14px;color:var(--mut)}@media(max-width:700px){.three{grid-template-columns:1fr}canvas{max-width:380px}}
+</style></head><body>
+<header><h1>논문 방식 그대로는 안 되고, 센서 설정을 바꾸면 될 가능성이 있습니다</h1>
+<p>현재 메쉬 구 안에 센서를 넣고 논문처럼 처리하면 점의 92%가 15 cm 이상 틀리고, 지도 오차가 14 cm에서 35 cm로 커집니다. 센서가 벽 대신 4 cm 앞의 메쉬 살을 읽기 때문입니다.</p>
+<p>구역마다 표적을 여러 개 받아 15 cm보다 가까운 값을 버리면, 시뮬레이션에서는 메쉬가 없을 때와 같은 14 cm가 나옵니다. 다만 이 결과는 <b>센서가 강한 살 신호 뒤의 벽을 실제로 두 번째 표적으로 내놓는다</b>는 가정에 달려 있습니다. 센서 보드 1개로 하는 책상 시험이 먼저입니다.</p>
+<div class="three" id="maps"><div><h3>메쉬 없음</h3><p>지도 오차 <span></span> cm</p><canvas></canvas></div><div><h3 class="n">메쉬 + 논문 그대로</h3><p>지도 오차 <span></span> cm</p><canvas></canvas></div><div><h3 class="y">메쉬 + 두 번째 표적</h3><p>지도 오차 <span></span> cm</p><canvas></canvas></div></div>
+<p class="cap">같은 주행 1회를 세 조건으로 비교한 지도. 사각 선이 실제 벽(바깥 4 m, 안쪽 2 m 사각 미로), 점이 만든 지도입니다. 센서와 메쉬 사이는 40 mm.</p></header>
+
+<section class="band"><h2>제자리 스캔 한 번: 메쉬가 드론을 둘러싼 가짜 벽이 됩니다</h2>
+<div class="three" id="scans"><div><h3>메쉬 없음</h3><canvas></canvas></div><div><h3 class="n">메쉬 + 논문 그대로</h3><canvas></canvas></div><div><h3 class="y">메쉬 + 두 번째 표적</h3><canvas></canvas></div></div>
+<p class="cap">미로 모서리에서 45° 회전하며 15프레임을 모은 스캔. 드론 중심은 +.</p>
+<ul><li><b>비행 중(메쉬 정지):</b> 40 mm에서 메쉬로 읽힌 적 있는 화소의 47%가 15프레임 중 14프레임 이상 메쉬로 남습니다. 본체에 붙어 다니는 가짜 점이라 정합에도 방해가 됩니다.</li>
+<li><b>구르는 중(메쉬 회전):</b> 계속 남는 비율은 7%로 줄지만 가짜 점이 다른 화소로 옮겨 갈 뿐입니다. 틀린 점은 그대로 92%라서 회전만으로는 걸러지지 않습니다.</li>
+<li><b>거리로 거르기:</b> 메쉬는 늘 5 cm 안쪽이므로 최소 거리 15 cm 필터로 순수한 가짜 점은 모두 없어집니다. 메쉬와 벽이 합쳐진 중간값은 일부 남습니다.</li></ul></section>
+
+<section><h2>벽이 0.6 m보다 가깝거나 2 m보다 멀면 약해집니다</h2>
+<p>구역 중 벽 거리를 10 cm 안으로 맞힌 비율입니다. ST 매뉴얼상 한 구역에서 두 표적을 가르려면 600 mm 이상 떨어져야 합니다. 그보다 가까운 벽은 살에 걸리지 않은 구역에서만 읽힙니다.</p>
+<svg id="ch" role="img" aria-label="벽 거리별로 맞게 읽은 구역 비율"></svg></section>
+
+<section class="band"><h2>조건별 결과</h2><div class="scroll"><table class="num"><thead><tr><th>처리 방식</th><th>조건</th><th>쓸 수 있는 열 %</th><th>15 cm 넘게 틀린 점 %</th><th>ICP 실패 %</th><th>지도 오차 cm</th><th>판정</th></tr></thead><tbody>@@ROWS</tbody></table></div>
+<p class="cap">조건마다 난수 30회 평균(빛샘 10배 행은 24회), 별도 표시가 없으면 비행 중, 복도 폭 1 m, 벽 반사율 80%(어두운 벽 17%). ICP 실패는 위치 15 cm 또는 각도 5°를 넘게 틀린 경우입니다. 지도 오차는 주행오차가 대부분이라 서로 1~2 cm 차이는 의미가 없습니다. 지도 오차가 작아도 쓸 수 있는 열이 적으면 믿기 어려우므로 함께 판정했습니다.</p>
+<ul><li>잠금 링은 구 중심보다 9 mm 아래부터 2 mm 위까지 막혀 있습니다. 센서를 구 중심 높이에 수평으로 달면 바로 걸립니다.</li>
+<li>복도를 1.8 m로 넓히면 두 번째 표적 방식은 메쉬 없음과 같은 17 cm, 논문 그대로는 71 cm가 됩니다.</li></ul></section>
+
+<section><h2>추천: 본체 바깥면(메쉬까지 40 mm), 메쉬는 우선 그대로</h2>
+<ol><li><b>센서 위치:</b> 본체 바깥면. 1 m 벽에서 맞는 구역이 40 mm는 97%, 15 mm는 85%, 5 mm는 73%입니다. 높이는 구 중심에서 25 mm 이상 위로 올려 기본 자세에서 잠금 링을 피합니다.</li>
+<li><b>센서 설정:</b> 구역당 표적 4개, 최소 거리 15~30 cm 필터, 남은 것 중 가장 강한 표적 사용. 복도 가운데로 날아 벽과 0.6 m 이상 떨어집니다.</li>
+<li><b>메쉬:</b> 책상 시험에 합격하면 바꿀 필요가 없습니다. 두 번째 표적이 안 나오면 구멍을 약 20 mm(칸 642개), 살을 1.2 mm로 바꿉니다. 1 m 벽에서 살에 안 걸려 바로 맞는 구역이 25%에서 49%로 늘지만, 강도와 구름 성능은 따로 확인해야 합니다.</li>
+<li><b>큰 창:</b> 결과는 가장 좋습니다. 필요한 지름은 40 mm 거리에서 약 48 mm, 15 mm에서 약 31 mm, 5 mm에서 약 18 mm입니다. 하지만 껍질이 본체에 대해 돌기 때문에 창이 센서 앞에 있을 때만 쓸 수 있습니다. 껍질을 고정하거나 창을 맞추는 장치가 없으면 추천하지 않습니다.</li></ol></section>
+
+<section class="band"><h2>먼저 할 책상 시험</h2>
+<p>준비물: VL53L5CX 보드 1개, 출력한 메쉬 조각(약 80 × 80 mm, 실제 곡률과 색), 흰 종이 벽과 어두운 천 벽, 줄자.</p>
+<ol><li>메쉬 없이 0.5, 0.7, 1, 1.5, 2 m 벽을 각각 100프레임 기록합니다. 8×8, 15 Hz, 표적 4개, 가장 강한 순서로 둡니다.</li>
+<li>메쉬를 센서 앞 40 mm에 두고 반복합니다. 메쉬를 옆으로 옮기고 돌려 10가지 자세로 잽니다. 15 mm도 같은 방법으로 잽니다.</li>
+<li>벽을 치우고(4 m 넘게 비움) 메쉬만 둔 채 신호 세기를 기록합니다. 살이 안 보이는 구역에 남는 신호가 빛샘입니다.</li>
+<li>같은 측정을 표적 1개 설정으로도 해서 실패가 재현되는지 봅니다.</li></ol>
+<table class="stack"><thead><tr><th>항목 (가운데 4줄, 40 mm)</th><th>합격</th><th>시뮬레이션 예상</th></tr></thead><tbody>
+<tr><td>흰 벽 0.7~1.5 m에서 10 cm 안으로 맞는 구역</td><td>70% 이상</td><td>96~97%</td></tr>
+<tr><td>어두운 벽 1 m에서 맞는 구역</td><td>50% 이상</td><td>90% (불리하면 70%)</td></tr>
+<tr><td>15 cm 필터 뒤 15 cm 넘게 틀린 값</td><td>5% 이하</td><td>0.6 m 밖에서는 거의 0%</td></tr>
+<tr><td>거리 오차 중앙값</td><td>5 cm 이하</td><td>약 3 cm</td></tr>
+<tr><td>살이 안 보이는 구역의 빛샘</td><td>1 m 흰 벽 신호의 30% 이하</td><td>약 12% (가정값)</td></tr></tbody></table>
+<p>첫 항목이 40% 아래면 두 번째 표적이 나오지 않는 것으로 보고, 메쉬 변경이나 다른 센서로 넘어갑니다. 합격 기준은 제가 정한 값입니다.</p></section>
+
+<section><h2>결론이 가장 민감한 가정</h2>
+<ol><li><b>두 번째 표적이 실제로 나오는가.</b> 나오지 않고 가까운 값만 버리면 쓸 수 있는 열이 83%에서 63%로 줄고, 살에 안 걸린 구역에만 기대게 됩니다.</li>
+<li><b>빛샘의 양.</b> 센서 안에서 다른 구역으로 번지는 빛을 0.1%로 가정했습니다. 표적 1개 방식은 1%면 ICP 실패가 20%, 3%면 37%로 무너집니다. 두 번째 표적 방식도 3%면 지도 오차가 19 cm로 늘어납니다.</li>
+<li><b>두 표적의 최소 간격 600 mm.</b> 300 mm로 나아지면 쓸 수 있는 열이 97%로 오르고, 900 mm면 78%로 떨어집니다.</li></ol>
+<p>최소 거리 필터를 2 cm로 낮추면 지도 오차가 25 cm가 됩니다. 반면 강한 빛에 눈이 머는 정도와 신호 꼬리는 넓은 범위로 바꿔도 이 미로에서는 지도 오차가 거의 같았습니다.</p>
+<h3>값의 출처</h3><table class="stack"><thead><tr><th>구분</th><th>내용</th></tr></thead><tbody>
+<tr><td>STL에서 측정</td><td>열린 비율 77.2%(잠금 링 제외, 링 포함 74.2%). 추정치 75~78%와 일치</td></tr>
+<tr><td>ST 문서로 확인 (검색 발췌, 원문은 접속 차단)</td><td>표적 간 최소 간격 600 mm, 구역당 최대 4개, 기본값 1개. 60 cm 안쪽에서는 덮개 반사광이 실제 신호보다 클 수 있음. 시험 표적 반사율 17%와 88%, 최대 4 m</td></tr>
+<tr><td>논문 요약에서 가져옴 (원문은 못 읽음)</td><td>센서 4개, 가운데 4화소 중앙값, 45° 회전 15프레임, 3바퀴, 오차 수치</td></tr>
+<tr><td>가정</td><td>송수신 간격 4 mm, 빛샘 0.1%(0.01~10%로 바꿔 봄), 어두운 표적 한계 2 m, 메쉬 반사율 70%, 가장 강한 표적 우선, 미로 치수, 주행오차 크기. PETG의 반투명과 번들거림, 햇빛, 프로펠러 진동은 넣지 않음</td></tr>
+<tr><td>계산 결과</td><td>40 mm에서 왕복 투과율 52%, 살에 전혀 안 걸리는 구역 8%. 이 페이지의 비율과 오차</td></tr></tbody></table>
+<h3>기준 모델 확인</h3><p>메쉬 없이 돌린 값은 자세 오차 36 → 17 cm, 지도 오차 23 → 13 cm입니다. 논문은 34.6 → 19.8 cm, 25.1 → 16 cm입니다. 주행오차와 호버링 흔들림은 논문 수치에 가깝도록 제가 맞춘 값이므로 독립적인 검증은 아닙니다.</p></section>
+
+<section class="band"><h2>다른 방법과 비교</h2><p>아래는 시뮬레이션이 아닌 구조상 판단입니다.</p><table class="stack"><thead><tr><th>방법</th><th>좋은 점</th><th>문제</th></tr></thead><tbody>
+<tr><td>껍질 바깥면에 센서</td><td>메쉬가 시야를 가리지 않음</td><td>껍질이 돌아 전선이 꼬임. 전원과 통신을 껍질에 따로 두어야 하고, 구를 때 바닥에 눌림</td></tr>
+<tr><td>회전식 2D LiDAR</td><td>각도가 촘촘하고 멀리 봄</td><td>이전 계산에서 살을 완전히 피하는 방향이 13~28%뿐. 무겁고, 가까운 살 처리 방식이 제품마다 다름</td></tr>
+<tr><td>카메라</td><td>가까운 살이 흐려져 일부는 뚫고 볼 수 있음</td><td>연산이 많이 필요하고, 어둡거나 무늬 없는 벽과 움직이는 살에 약함</td></tr></tbody></table>
+<p><small>출처: <a href="https://arxiv.org/abs/2309.03678">논문</a> · <a href="https://github.com/ETH-PBL/Nano_Swarm_Mapping">논문 코드 Nano_Swarm_Mapping</a> · <a href="https://www.st.com/resource/en/user_manual/um2884-a-guide-to-using-the-vl53l5cx-multizone-timeofflight-ranging-sensor-with-a-wide-field-of-view-ultra-lite-driver-uld-stmicroelectronics.pdf">ST UM2884</a> · <a href="https://www.st.com/resource/en/datasheet/vl53l5cx.pdf">VL53L5CX 데이터시트</a></small></p></section>
+<script>{
+const F=@@FIG,C=@@CUR,K=['nomesh','asis','fix'],X=[30,50,70,100,150,200,300,400];
+const col=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.append(e);const c=getComputedStyle(e).color;e.remove();return c};
+const pts=(cv,P,pc,box,pose)=>{const w=cv.clientWidth,r=devicePixelRatio||1;if(!w)return;cv.width=cv.height=w*r;const g=cv.getContext('2d');g.scale(r,r);const s=w/(box[2]*2),tx=x=>(x-box[0]+box[2])*s,ty=y=>w-(y-box[1]+box[2])*s;
+g.strokeStyle=col('--ink');g.lineWidth=2;for(const a of[200,100])g.strokeRect(tx(-a),ty(a),2*a*s,2*a*s);g.fillStyle=col(pc);const q=pose?2:1.3;for(const[x,y]of P){g.beginPath();g.arc(tx(x),ty(y),q,0,7);g.fill()}
+if(pose){const a=tx(pose[0]),b=ty(pose[1]);g.beginPath();g.moveTo(a-6,b);g.lineTo(a+6,b);g.moveTo(a,b-6);g.lineTo(a,b+6);g.stroke()}};
+const PC=['--ok','--bad','--ok'];
+const chart=()=>{const s=document.getElementById('ch'),w=s.clientWidth,h=340,l=44,b=40,lg=C.length*22,T=lg+12,x=v=>l+(v-30)/370*(w-l-16),y=v=>T+(100-v)/100*(h-T-b);let o='';
+C.forEach((c,i)=>{o+=`<line x1="${l}" x2="${l+26}" y1="${10+i*22}" y2="${10+i*22}" stroke="var(${c.c})" stroke-width="3" ${c.d?'stroke-dasharray="5 4"':''}/><text x="${l+34}" y="${15+i*22}">${c.n}</text>`});
+for(const v of[0,50,100])o+=`<line x1="${l}" x2="${w-16}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${l-8}" y="${y(v)+5}" text-anchor="end">${v}%</text>`;
+o+=`<line x1="${x(60)}" x2="${x(60)}" y1="${y(100)}" y2="${y(0)}" stroke="var(--mut)" stroke-dasharray="2 4"/>`;
+for(const v of[60,100,200,300,400])o+=`<text x="${x(v)}" y="${h-14}" text-anchor="middle">${v/100} m</text>`;
+C.forEach(c=>o+=`<polyline fill="none" stroke="var(${c.c})" stroke-width="3" ${c.d?'stroke-dasharray="5 4"':''} points="${c.v.map((v,i)=>x(X[i])+','+y(v)).join(' ')}"/>`);
+s.innerHTML=`<g fill="var(--ink)" font-size="14">${o}</g>`};
+const draw=()=>{document.querySelectorAll('#maps canvas').forEach((c,i)=>pts(c,F[K[i]].map,PC[i],[0,0,240]));document.querySelectorAll('#scans canvas').forEach((c,i)=>pts(c,F[K[i]].scan,PC[i],[0,0,240],F[K[i]].pose));chart()};
+document.querySelectorAll('#maps span').forEach((e,i)=>e.textContent=F[K[i]].rm.toFixed(0));
+draw();const ro=new ResizeObserver(draw);ro.observe(document.getElementById('ch'));new MutationObserver(draw).observe(document.documentElement,{attributes:true});matchMedia('(prefers-color-scheme:dark)').addEventListener('change',draw);
+}</script></body></html>
